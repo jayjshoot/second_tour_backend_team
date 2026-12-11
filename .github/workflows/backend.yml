@@ -1,0 +1,50 @@
+
+name: Backend CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17.10
+        env:
+          POSTGRES_DB: nto_team
+          POSTGRES_USER: nto
+          POSTGRES_PASSWORD: nto
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U nto -d nto_team"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run tests
+        env:
+          DB_URL: jdbc:postgresql://localhost:5435/nto_team
+          DB_USER: nto
+          DB_PASSWORD: nto
+        run: |
+          chmod +x gradlew
+          ./gradlew test
+          
