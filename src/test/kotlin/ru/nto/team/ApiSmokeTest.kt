@@ -11,6 +11,9 @@ import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ApiSmokeTest {
@@ -36,6 +39,33 @@ class ApiSmokeTest {
             testCode,
             "Тестовый Сотрудник"
         )
+        @Test
+fun `creating request returns created request`() {
+    val headers = HttpHeaders().apply {
+        contentType = MediaType.APPLICATION_JSON
+    }
+
+    val body = """
+        {
+            "fullName": "Иванов Иван",
+            "phone": "+79991234567",
+            "organization": "Тестовая организация",
+            "purpose": "Рабочая встреча",
+            "validFrom": "2099-01-01T10:00:00",
+            "validTo": "2099-01-01T12:00:00"
+        }
+    """.trimIndent()
+
+    val response = restTemplate.postForEntity(
+        url("/api/$testCode/requests"),
+        HttpEntity(body, headers),
+        String::class.java
+    )
+
+    assertEquals(HttpStatus.CREATED, response.statusCode)
+    assertEquals(true, response.body!!.contains("\"status\":\"PENDING\""))
+    assertEquals(true, response.body!!.contains("\"fullName\":\"Иванов Иван\""))
+}
     }
 
     @AfterEach
