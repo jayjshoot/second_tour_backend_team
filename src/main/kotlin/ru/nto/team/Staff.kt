@@ -1,4 +1,5 @@
 
+
 package ru.nto.team
 
 import jakarta.persistence.Column
@@ -11,14 +12,14 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "staff")
 class Staff(
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long = 0,
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 4)
     var code: String = "",
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     var fullName: String = ""
 )
+
