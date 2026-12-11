@@ -43,6 +43,47 @@ class ApiSmokeTest {
 fun `creating request returns created request`() {
     val headers = HttpHeaders().apply {
         contentType = MediaType.APPLICATION_JSON
+        
+@Test
+fun `overlapping request with same phone is rejected`() {
+    val headers = HttpHeaders().apply {
+        contentType = MediaType.APPLICATION_JSON
+    }
+
+    val body = """
+        {
+            "fullName": "Иванов Иван",
+            "phone": "+79991234567",
+            "organization": "Тестовая организация",
+            "purpose": "Рабочая встреча",
+            "validFrom": "2099-01-01T10:00:00",
+            "validTo": "2099-01-01T12:00:00"
+        }
+    """.trimIndent()
+
+    val request = HttpEntity(body, headers)
+
+    val first = restTemplate.postForEntity(
+        url("/api/$testCode/requests"),
+        request,
+        String::class.java
+    )
+
+    assertEquals(HttpStatus.CREATED, first.statusCode)
+
+    val second = restTemplate.postForEntity(
+        url("/api/$testCode/requests"),
+        request,
+        String::class.java
+    )
+
+    assertEquals(HttpStatus.CONFLICT, second.statusCode)
+    assertEquals(
+        """{"error":"Duplicate request"}""",
+        second.body
+    )
+}
+
     }
 
     val body = """
