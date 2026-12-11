@@ -3,8 +3,8 @@ package ru.nto.team
 
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.time.format.ResolverStyle
 import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
 import java.util.Locale
 
 object RequestValidation {
@@ -35,23 +35,29 @@ object RequestValidation {
 
         val fullName = body.fullName?.trim().orEmpty()
         val phone = body.phone?.trim().orEmpty()
-        val organization = body.organization?.trim()?.takeIf { it.isNotEmpty() }
+        val organization = body.organization
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
         val purpose = body.purpose?.trim().orEmpty()
 
         if (fullName.length !in 5..150) {
-            errors["fullName"] = "Full name must contain 5 to 150 characters"
+            errors["fullName"] =
+                "Full name must contain 5 to 150 characters"
         }
 
         if (!phone.matches(Regex("\\+7[0-9]{10}"))) {
-            errors["phone"] = "Phone must have format +7 followed by 10 digits"
+            errors["phone"] =
+                "Phone must have format +7 followed by 10 digits"
         }
 
         if (organization != null && organization.length > 150) {
-            errors["organization"] = "Organization must not exceed 150 characters"
+            errors["organization"] =
+                "Organization must not exceed 150 characters"
         }
 
         if (purpose.length !in 5..200) {
-            errors["purpose"] = "Purpose must contain 5 to 200 characters"
+            errors["purpose"] =
+                "Purpose must contain 5 to 200 characters"
         }
 
         val validFrom = parseDate(body.validFrom)
@@ -59,8 +65,6 @@ object RequestValidation {
 
         if (validFrom == null) {
             errors["validFrom"] = "Invalid date format"
-        } else if (!validFrom.isBefore(now) && validFrom == now) {
-            // Exact equality is allowed.
         } else if (validFrom.isBefore(now)) {
             errors["validFrom"] = "Start must not be in the past"
         }
@@ -72,7 +76,9 @@ object RequestValidation {
         if (validFrom != null && validTo != null) {
             if (!validTo.isAfter(validFrom)) {
                 errors["validTo"] = "End must be after start"
-            } else if (validFrom.toLocalDate() != validTo.toLocalDate()) {
+            } else if (
+                validFrom.toLocalDate() != validTo.toLocalDate()
+            ) {
                 errors["validTo"] = "Dates must be on the same day"
             }
         }
@@ -91,7 +97,9 @@ object RequestValidation {
         )
     }
 
-    fun validateDecision(body: DecisionBody): NormalizedDecision {
+    fun validateDecision(
+        body: DecisionBody
+    ): NormalizedDecision {
         val errors = linkedMapOf<String, String>()
 
         val statusText = body.status?.trim().orEmpty()
@@ -104,7 +112,8 @@ object RequestValidation {
         }
 
         if (status == null) {
-            errors["status"] = "Status must be APPROVED or REJECTED"
+            errors["status"] =
+                "Status must be APPROVED or REJECTED"
         }
 
         val comment = if (status == RequestStatus.REJECTED) {
@@ -113,10 +122,12 @@ object RequestValidation {
             null
         }
 
-        if (status == RequestStatus.REJECTED &&
+        if (
+            status == RequestStatus.REJECTED &&
             (comment == null || comment.length > 500)
         ) {
-            errors["comment"] = "Comment must contain 1 to 500 characters"
+            errors["comment"] =
+                "Comment must contain 1 to 500 characters"
         }
 
         if (errors.isNotEmpty()) {
@@ -133,7 +144,7 @@ object RequestValidation {
         if (value == null) return null
 
         return try {
-            LocalDateTime.parse(value, dateFormatter)
+            LocalDateTime.parse(value.trim(), dateFormatter)
         } catch (_: DateTimeParseException) {
             null
         }
